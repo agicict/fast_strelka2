@@ -1,0 +1,52 @@
+fast_strelka2 - High-Performance Multi-Threaded Drop-In Replacement for Strelka2 v2.9.10
+Copyright (c) 2026 fast_strelka2 contributors
+
+Based on:
+Strelka - Small Variant Caller (v2.9.10)
+Copyright (c) 2009-2018 Illumina, Inc.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program (see LICENSE).  If not, see <https://www.gnu.org/licenses/>.
+
+This project is an unofficial derivative work of Strelka2 v2.9.10 and is not
+affiliated with, endorsed by, or supported by Illumina, Inc.
+
+******************************************************************
+Third-Party Libraries and Licenses
+******************************************************************
+
+1. CodeMin (bundled in third_party/codemin/)
+   Copyright (c) 2007, 2009-2010 Christopher T. Saunders
+   License: MIT License (see third_party/codemin/COPYING)
+
+2. htslib 1.21 (built from upstream release in Dockerfile / linked dynamically)
+   Copyright (c) 2012-2024 Genome Research Ltd. and contributors
+   License: MIT/Expat License (cram/ subdirectory: Modified 3-Clause BSD License)
+
+3. Boost C++ Libraries (1.74+, linked via system packages)
+   License: Boost Software License - Version 1.0
+
+4. RapidJSON (headers via system rapidjson-dev; excludes bin/jsonchecker)
+   Copyright (c) 2015 THL A29 Limited, a Tencent company, and Milo Yip
+   License: MIT License
+
+5. libdeflate (linked via system libdeflate)
+   Copyright (c) 2016 Eric Biggers
+   License: MIT License
+
+6. jemalloc (linked via system libjemalloc)
+   Copyright (c) 2002-2022 Jason Evans and contributors
+   License: 2-Clause BSD License
+
+7. GCC libstdc++ (runtime library)
+   License: GPL-3.0-or-later WITH GCC-exception-3.1

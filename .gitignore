@@ -1,0 +1,33 @@
+# Build artifacts
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+*.so.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Test & runtime outputs
+run_*/
+results/
+workspace/
+*.vcf.gz
+*.vcf.gz.tbi
+*.bed.gz
+*.bed.gz.tbi
+!src/demo/**/*.vcf.gz
+!src/demo/**/*.vcf.gz.tbi
+!src/demo/**/*.bed.gz
+!src/demo/**/*.bed.gz.tbi
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/

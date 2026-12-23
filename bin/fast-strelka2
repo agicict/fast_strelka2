@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# fast_strelka2 - Copyright (c) 2026 fast_strelka2 contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""
+fast_strelka2 단일 명령 CLI (germline / somatic 설정과 실행을 한 번에 수행함).
+
+[실행 환경에서 확인한 버전]
+- python: 3.10+ (표준 라이브러리만 사용)
+- fast-strelka2-engine: 2.9.10
+- Strelka2 호환 기준: 2.9.10
+"""
+import argparse
+from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+LIB_DIR = SCRIPT_DIR.parent / 'lib' / 'python'
+sys.path.insert(0, str(LIB_DIR))
+sys.path.insert(0, str(SCRIPT_DIR))
+import fast_strelka_common as fsc
+import configureStrelkaGermlineWorkflow as cg
+import configureStrelkaSomaticWorkflow as cs
+
+params = {
+    # 지원 서브커맨드 목록.
+    'modes': ['germline', 'somatic'],
+    # 호환 버전 문자열.
+    'version': '2.9.10',
+}
+
+indata = {}
+pdata = {}
+
+
+def parse_runner_args_v01(argv):
+    """실행 제어 옵션을 분리하고 남은 Strelka2 설정 인자 목록을 반환함."""
+    #1. fast-strelka2 단일 명령 전용 실행 옵션을 정의함.
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument('-j', '--jobs', default=None)
+    parser.add_argument('-g', '--memGb', default=None)
+    parser.add_argument('-d', '--dryRun', action='store_true', default=False)
+    parser.add_argument('--quiet', action='store_true', default=False)
+    parser.add_argument('--verbose', action='store_true', default=False)
+    #2. 실행 옵션과 configure 옵션을 분리함.
+    run_args, cfg_args = parser.parse_known_args(argv)
+    return run_args, cfg_args
+# indata['split_args'] = parse_runner_args_v01(sys.argv[2:])
+
+
+def main_v01():
+    """서브커맨드(germline|somatic)를 해석하고 통합 엔진을 실행함."""
+    #1. 서브커맨드와 버전/도움말 요청을 확인함.
+    if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'):
+        sys.stdout.write('Usage: fast-strelka2 <germline|somatic> [Strelka2 options] [-j N] [-g GB] [--cpu-percent P] [--mem-percent P] [--simd MODE] [--retainTempFiles] [--verbose] [--dryRun]\n')
+        return 0 if (len(sys.argv) >= 2 and sys.argv[1] in ('-h', '--help')) else 2
+    if sys.argv[1] == '--version':
+        sys.stdout.write(f"{params['version']}\n")
+        return 0
+    mode = sys.argv[1]
+    if mode not in params['modes']:
+        sys.stderr.write(f"ERROR: Unknown subcommand '{mode}'. Use 'germline' or 'somatic'.\n")
+        return 2
+    #2. 실행 인자와 설정 인자를 분리해 설정 사전을 검증함.
+    run_args, cfg_args = parse_runner_args_v01(sys.argv[2:])
+    pdata['paths'] = fsc.get_install_paths_v01(__file__)
+    if mode == 'germline':
+        indata['args'] = cg.parse_args_v01(cfg_args)
+        pdata['cfg'] = cg.build_config_v01(indata['args'], pdata['paths'])
+    else:
+        indata['args'] = cs.parse_args_v01(cfg_args)
+        pdata['cfg'] = cs.build_config_v01(indata['args'], pdata['paths'])
+    #3. 통합 엔진을 실행하고 종료 코드를 반환함.
+    pdata['exit_code'] = fsc.execute_fast_strelka_v01(pdata['cfg'], pdata['paths'], jobs=run_args.jobs, mem_gb=run_args.memGb, dry_run=run_args.dryRun, quiet=run_args.quiet, verbose=run_args.verbose)
+    return pdata['exit_code']
+# pdata['exit_code'] = main_v01()
+
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main_v01())
+    except (OSError, ValueError, FileExistsError, FileNotFoundError) as exc:
+        sys.stderr.write(f'ERROR: {exc}\n')
+        raise SystemExit(2)
