@@ -79,7 +79,7 @@
 ### 4.1 Docker 빌드 (권장)
 
 ```bash
-git clone <YOUR_GITHUB_REPO_URL>
+git clone https://github.com/agicict/fast_strelka2.git
 cd fast_strelka2
 docker build -t fast-strelka2:latest .
 ```
